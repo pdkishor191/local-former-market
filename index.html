@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Farmer's Market — Fresh Local Produce</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/index.html" class="brand">
+        <div class="brand-icon">🌾</div>
+        <span>Local Farmer's Market</span>
+      </a>
+      <div class="nav-actions" id="navActions">
+        <button class="btn btn-outline btn-sm" id="ordersBtn" style="display: none;">📦 My Orders</button>
+        <a href="/farmer.html" class="btn btn-outline btn-sm" id="farmerDashLink" style="display: none;">🚜 Farmer Dashboard</a>
+        <button class="btn btn-accent btn-sm" id="cartBtn">
+          🧺 Basket (<span id="cartCount">0</span>)
+        </button>
+        <a href="/login.html" class="btn btn-primary btn-sm" id="loginLink">Sign In</a>
+        <button class="btn btn-outline btn-sm" id="logoutBtn" style="display: none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+      <div>
+        <h1>Today's Local Harvest</h1>
+        <p>
+          Shop seasonal vegetables, orchard fruit, raw honey, pasture-raised eggs, and stone-milled bread straight from growers within 10 miles.
+        </p>
+        <div class="market-meta">
+          <span class="meta-pill">📍 Central Market Pavilion</span>
+          <span class="meta-pill">🕘 Wed &amp; Sat • 8:00 AM – 2:00 PM</span>
+          <span class="meta-pill">🌿 100% Local Growers</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-bottom: 1.5rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+        <h2 style="font-size: 1.15rem;">Participating Local Farms</h2>
+        <button class="btn btn-outline btn-sm" id="clearFarmFilter" style="display: none;">Show All Farms</button>
+      </div>
+      <div class="farms-strip" id="farmsStrip"></div>
+    </section>
+
+    <section>
+      <div class="controls-bar">
+        <input
+          type="search"
+          id="searchInput"
+          class="form-control search-box"
+          placeholder="Search tomatoes, honey, sourdough, farm..."
+        />
+        <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+          <input type="checkbox" id="organicOnly" />
+          <span>🌿 Certified Organic Only</span>
+        </label>
+      </div>
+
+      <div class="category-pills" id="categoryPills"></div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <h2>🧺 Your Market Basket</h2>
+        <button class="btn btn-outline btn-sm" id="closeCartBtn">✕</button>
+      </div>
+      <div class="drawer-body" id="cartItems"></div>
+      <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+        <div class="form-group">
+          <label for="fulfillmentType">Fulfillment</label>
+          <select class="form-control" id="fulfillmentType">
+            <option value="pickup">Market Stall Pickup (Free)</option>
+            <option value="delivery">Local Same-Day Delivery</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fulfillmentDetails" id="fulfillmentLabel">Pickup Window / Notes</label>
+          <input
+            type="text"
+            class="form-control"
+            id="fulfillmentDetails"
+            placeholder="e.g. Saturday 10:00 AM at Central Pavilion"
+          />
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.9rem;">
+          <span>Total</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
+        <button class="btn btn-primary" id="checkoutBtn" style="width: 100%;">
+          Place Order
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Orders Modal -->
+  <div class="modal-backdrop" id="ordersBackdrop">
+    <div class="modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>📦 My Orders</h2>
+        <button class="btn btn-outline btn-sm" id="closeOrdersBtn">✕</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    const CATEGORIES = ['All', 'Vegetables', 'Fruits', 'Dairy & Eggs', 'Bakery', 'Honey & Jams', 'Herbs'];
+    let selectedCategory = 'All';
+    let selectedFarmId = '';
+    let allProducts = [];
+    let cart = JSON.parse(localStorage.getItem('lfm_cart') || '[]');
+
+    const user = getUser();
+    if (user) {
+      document.getElementById('loginLink').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'inline-flex';
+      document.getElementById('ordersBtn').style.display = 'inline-flex';
+      if (user.role === 'farmer') {
+        document.getElementById('farmerDashLink').style.display = 'inline-flex';
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+    function saveCart() {
+      localStorage.setItem('lfm_cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addToCart(productId) {
+      const product = allProducts.find((p) => p.id === productId);
+      if (!product || product.stock <= 0) return;
+      const existing = cart.find((c) => c.productId === productId);
+      if (existing) {
+        if (existing.quantity >= product.stock) {
+          return showToast(`Only ${product.stock} ${product.unit} available.`, true);
+        }
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          unit: product.unit,
+          emoji: product.emoji,
+          quantity: 1,
+        });
+      }
+      saveCart();
+      showToast(`Added ${product.name} to basket`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = cart.find((c) => c.productId === productId);
+      if (!item) return;
+      const product = allProducts.find((p) => p.id === productId);
+      const next = item.quantity + delta;
+      if (next <= 0) {
+        cart = cart.filter((c) => c.productId !== productId);
+      } else if (product && next > product.stock) {
+        return showToast(`Max stock reached (${product.stock}).`, true);
+      } else {
+        item.quantity = next;
+      }
+      saveCart();
+    }
+
+    function renderCart() {
+      const countEl = document.getElementById('cartCount');
+      const itemsEl = document.getElementById('cartItems');
+      const totalEl = document.getElementById('cartTotal');
+
+      const totalQty = cart.reduce((sum, i) => sum + i.quantity, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      countEl.textContent = totalQty;
+      totalEl.textContent = formatMoney(totalPrice);
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = '<div class="empty-state">Your market basket is empty.<br/>Add fresh produce to get started!</div>';
+        return;
+      }
+
+      itemsEl.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight: 600;">${item.emoji || '🥬'} ${item.name}</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">
+                ${formatMoney(item.price)} / ${item.unit}
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div class="qty-controls">
+                <button type="button" onclick="updateCartQty('${item.productId}', -1)">−</button>
+                <span>${item.quantity}</span>
+                <button type="button" onclick="updateCartQty('${item.productId}', 1)">+</button>
+              </div>
+              <strong style="min-width: 56px; text-align: right;">${formatMoney(item.price * item.quantity)}</strong>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderCategories() {
+      const el = document.getElementById('categoryPills');
+      el.innerHTML = CATEGORIES.map(
+        (cat) => `
+          <button
+            type="button"
+            class="pill ${selectedCategory === cat ? 'active' : ''}"
+            onclick="selectCategory('${cat}')"
+          >${cat}</button>
+        `
+      ).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      loadProducts();
+    }
+
+    function selectFarm(farmId) {
+      selectedFarmId = selectedFarmId === farmId ? '' : farmId;
+      document.getElementById('clearFarmFilter').style.display = selectedFarmId ? 'inline-flex' : 'none';
+      loadFarms();
+      loadProducts();
+    }
+
+    document.getElementById('clearFarmFilter').addEventListener('click', () => {
+      selectedFarmId = '';
+      document.getElementById('clearFarmFilter').style.display = 'none';
+      loadFarms();
+      loadProducts();
+    });
+
+    async function loadFarms() {
+      try {
+        const data = await apiFetch('/api/farms');
+        const strip = document.getElementById('farmsStrip');
+        strip.innerHTML = data.farms
+          .map(
+            (f) => `
+            <div class="farm-card ${selectedFarmId === f.id ? 'active' : ''}" onclick="selectFarm('${f.id}')">
+              <h3>🚜 ${f.farmName}</h3>
+              <p>${f.location} • ${f.productCount} items in stock</p>
+              <p style="margin-top: 0.35rem; font-size: 0.8rem;">${f.bio}</p>
+            </div>
+          `
+          )
+          .join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadProducts() {
+      const search = document.getElementById('searchInput').value.trim();
+      const organic = document.getElementById('organicOnly').checked;
+      const params = new URLSearchParams();
+      if (selectedCategory !== 'All') params.set('category', selectedCategory);
+      if (search) params.set('search', search);
+      if (organic) params.set('organic', 'true');
+      if (selectedFarmId) params.set('farmerId', selectedFarmId);
+
+      try {
+        const data = await apiFetch(`/api/products?${params.toString()}`);
+        allProducts = data.products;
+        const grid = document.getElementById('productGrid');
+        if (allProducts.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">No produce matches your filters.</div>';
+          return;
+        }
+        grid.innerHTML = allProducts
+          .map(
+            (p) => `
+            <article class="product-card">
+              <div>
+                <div class="product-top">
+                  <div class="product-emoji">${p.emoji || '🌾'}</div>
+                  ${p.organic ? '<span class="badge badge-organic">🌿 Organic</span>' : ''}
+                </div>
+                <div class="product-title">${p.name}</div>
+                <div class="product-farm">${p.farmName}</div>
+                <p class="product-desc">${p.description}</p>
+              </div>
+              <div class="product-footer">
+                <div>
+                  <div class="price-tag">${formatMoney(p.price)} <span class="price-unit">/ ${p.unit}</span></div>
+                  <div class="stock-note">${p.stock > 0 ? `${p.stock} ${p.unit} left` : 'Sold out'}</div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  ${p.stock <= 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}
+                  onclick="addToCart('${p.id}')"
+                >
+                  ${p.stock > 0 ? '+ Add' : 'Sold Out'}
+                </button>
+              </div>
+            </article>
+          `
+          )
+          .join('');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // Cart drawer toggles
+    const cartBackdrop = document.getElementById('cartBackdrop');
+    document.getElementById('cartBtn').addEventListener('click', () => cartBackdrop.classList.add('open'));
+    document.getElementById('closeCartBtn').addEventListener('click', () => cartBackdrop.classList.remove('open'));
+    cartBackdrop.addEventListener('click', (e) => {
+      if (e.target === cartBackdrop) cartBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('fulfillmentType').addEventListener('change', (e) => {
+      const isDelivery = e.target.value === 'delivery';
+      document.getElementById('fulfillmentLabel').textContent = isDelivery ? 'Delivery Address' : 'Pickup Window / Notes';
+      document.getElementById('fulfillmentDetails').placeholder = isDelivery
+        ? '123 Maple Street, Apt 4B'
+        : 'e.g. Saturday 10:00 AM at Central Pavilion';
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', async () => {
+      if (!getToken()) {
+        showToast('Please sign in first to place your order.', true);
+        setTimeout(() => (window.location.href = '/login.html'), 900);
+        return;
+      }
+      if (cart.length === 0) {
+        return showToast('Your basket is empty.', true);
+      }
+      try {
+        const data = await apiFetch('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+            fulfillmentType: document.getElementById('fulfillmentType').value,
+            fulfillmentDetails: document.getElementById('fulfillmentDetails').value,
+          }),
+        });
+        cart = [];
+        saveCart();
+        cartBackdrop.classList.remove('open');
+        showToast(`Order ${data.order.id} placed! Total: ${formatMoney(data.order.total)}`);
+        loadProducts();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Orders modal
+    const ordersBackdrop = document.getElementById('ordersBackdrop');
+    document.getElementById('ordersBtn').addEventListener('click', async () => {
+      ordersBackdrop.classList.add('open');
+      const list = document.getElementById('ordersList');
+      list.innerHTML = '<div class="empty-state">Loading orders...</div>';
+      try {
+        const data = await apiFetch('/api/orders');
+        if (data.orders.length === 0) {
+          list.innerHTML = '<div class="empty-state">You have not placed any orders yet.</div>';
+          return;
+        }
+        list.innerHTML = data.orders
+          .map((o) => {
+            const statusClass = o.status.split(' ')[0];
+            return `
+              <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                  <strong>Order #${o.id}</strong>
+                  <span class="badge badge-status ${statusClass}">${o.status}</span>
+                </div>
+                <div style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+                  ${o.fulfillmentType === 'delivery' ? '🚚 Delivery' : '📍 Pickup'}: ${o.fulfillmentDetails}
+                </div>
+                <ul style="padding-left: 1.1rem; font-size: 0.9rem; margin-bottom: 0.6rem;">
+                  ${o.items.map((i) => `<li>${i.quantity} × ${i.name} (${i.farmName}) — ${formatMoney(i.price * i.quantity)}</li>`).join('')}
+                </ul>
+                <div style="text-align: right; font-weight: 700;">Total: ${formatMoney(o.total)}</div>
+              </div>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        list.innerHTML = `<div class="empty-state">${err.message}</div>`;
+      }
+    });
+    document.getElementById('closeOrdersBtn').addEventListener('click', () => ordersBackdrop.classList.remove('open'));
+    ordersBackdrop.addEventListener('click', (e) => {
+      if (e.target === ordersBackdrop) ordersBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', loadProducts);
+    document.getElementById('organicOnly').addEventListener('change', loadProducts);
+
+    renderCategories();
+    renderCart();
+    loadFarms();
+    loadProducts();
+  </script>
+</body>
+</html>

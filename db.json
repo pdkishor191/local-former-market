@@ -1,0 +1,281 @@
+{
+  "users": [
+    {
+      "id": "farm-1",
+      "name": "Elena Vance",
+      "email": "farmer@localmarket.com",
+      "passwordHash": "f588c5966e3587fc6352d89a263f6b41:8b5c883e1b5d1203cbfee2c00691ca7007e0d11733266da09ced1637fe7d6ea74f50df3ebd2193ee4ae87d1a606d1fce5488edba9e6d64a34907518d795718e8",
+      "role": "farmer",
+      "farmName": "Green Valley Farm",
+      "location": "North Ridge, 4 miles away",
+      "bio": "Certified organic vegetables and heirloom greens grown without synthetic pesticides.",
+      "createdAt": "2026-12-18T17:37:11.660Z"
+    },
+    {
+      "id": "farm-2",
+      "name": "Marcus Thorne",
+      "email": "orchard@localmarket.com",
+      "passwordHash": "48adddd931b9a9e9160338531eb4fa06:933f1069061d6ec4dd8b7356f4cb2f4a980203ee254f5459e3b85db76f26418f3bda285e282f402aed94f830b5b353b14d2028444e484084e8ef49aceb5283c5",
+      "role": "farmer",
+      "farmName": "Suncrest Orchard & Apiary",
+      "location": "Sunny Creek, 7 miles away",
+      "bio": "Tree-ripened stone fruits, crisp apples, and raw wildflower honey.",
+      "createdAt": "2026-12-18T17:37:11.702Z"
+    },
+    {
+      "id": "farm-3",
+      "name": "Clara Jensen",
+      "email": "meadow@localmarket.com",
+      "passwordHash": "f65dee311b6b4f650de6c5d96ff108a1:c256180cd3c50fbb2deb7322b7ba4e83cd09541bc837898685cbbfff6903c01290226c8b3e48a45141455e5340fe16b8b44a2b108675d41cc108e01261d0002e",
+      "role": "farmer",
+      "farmName": "Meadowbrook Dairy & Bakery",
+      "location": "West Meadow, 5 miles away",
+      "bio": "Pasture-raised eggs, small-batch sourdough, and cultured farmstead butter.",
+      "createdAt": "2026-12-18T17:37:11.741Z"
+    },
+    {
+      "id": "cust-1",
+      "name": "Samira Patel",
+      "email": "customer@localmarket.com",
+      "passwordHash": "a90a0f11908bc959a0c98f0a47dfa37f:d67c9ad705f6f66312558fdee828576e88fbfbcd254eae92496c8805ee3b741fbe9f343581addf7c3cce71c638849d4f06f46aecac02ea0960fa6de616650be1",
+      "role": "customer",
+      "farmName": null,
+      "location": "Downtown",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "cust-3e9c46c2",
+      "name": "kishor",
+      "email": "kish@gmail.com",
+      "passwordHash": "0a40a448b596b06a5fdfa08af9c89fd8:45e2ecea0dfcf8cba869b39d38ff50616151b19a58f2ad06f2b90e07616aa4fe3194b98220f13b62c8fd94856f61c70dcc4efce7daaadb1f0efa17c778e5d054",
+      "role": "customer",
+      "farmName": null,
+      "location": "Local Area",
+      "createdAt": "2026-12-18T17:40:50.138Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-1",
+      "farmerId": "farm-1",
+      "farmName": "Green Valley Farm",
+      "name": "Heirloom Cherokee Tomatoes",
+      "category": "Vegetables",
+      "price": 4.5,
+      "unit": "lb",
+      "stock": 33,
+      "organic": true,
+      "emoji": "🍅",
+      "description": "Vine-ripened, juicy purple-red heirloom tomatoes harvested this morning.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-2",
+      "farmerId": "farm-1",
+      "farmName": "Green Valley Farm",
+      "name": "Tuscan Lacinato Kale",
+      "category": "Vegetables",
+      "price": 3.25,
+      "unit": "bunch",
+      "stock": 21,
+      "organic": true,
+      "emoji": "🥬",
+      "description": "Tender dark-green dino kale leaves, crisp and sweet after cool nights.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-3",
+      "farmerId": "farm-1",
+      "farmName": "Green Valley Farm",
+      "name": "Rainbow Carrots",
+      "category": "Vegetables",
+      "price": 3.75,
+      "unit": "bunch",
+      "stock": 18,
+      "organic": true,
+      "emoji": "🥕",
+      "description": "Sweet purple, yellow, and orange carrots with fresh tops still attached.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-4",
+      "farmerId": "farm-2",
+      "farmName": "Suncrest Orchard & Apiary",
+      "name": "Honeycrisp Apples",
+      "category": "Fruits",
+      "price": 3.99,
+      "unit": "lb",
+      "stock": 45,
+      "organic": true,
+      "emoji": "🍎",
+      "description": "Extra-crisp, balanced sweet-tart orchard apples.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-5",
+      "farmerId": "farm-2",
+      "farmName": "Suncrest Orchard & Apiary",
+      "name": "Raw Wildflower Honey",
+      "category": "Honey & Jams",
+      "price": 11.5,
+      "unit": "12 oz jar",
+      "stock": 15,
+      "organic": true,
+      "emoji": "🍯",
+      "description": "Unfiltered, cold-extracted local honey from clover and meadow wildflowers.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-6",
+      "farmerId": "farm-2",
+      "farmName": "Suncrest Orchard & Apiary",
+      "name": "Sun-Ripened Strawberries",
+      "category": "Fruits",
+      "price": 5.5,
+      "unit": "pint",
+      "stock": 20,
+      "organic": false,
+      "emoji": "🍓",
+      "description": "Fragrant, deep-red berries picked at peak sweetness.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-7",
+      "farmerId": "farm-3",
+      "farmName": "Meadowbrook Dairy & Bakery",
+      "name": "Pasture-Raised Brown Eggs",
+      "category": "Dairy & Eggs",
+      "price": 6.25,
+      "unit": "dozen",
+      "stock": 27,
+      "organic": true,
+      "emoji": "🥚",
+      "description": "Rich amber yolks from hens roaming open clover pastures.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-8",
+      "farmerId": "farm-3",
+      "farmName": "Meadowbrook Dairy & Bakery",
+      "name": "Country Sourdough Boule",
+      "category": "Bakery",
+      "price": 7.5,
+      "unit": "loaf",
+      "stock": 12,
+      "organic": false,
+      "emoji": "🍞",
+      "description": "24-hour fermented stone-milled wheat loaf with a blistered crust.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-9",
+      "farmerId": "farm-1",
+      "farmName": "Green Valley Farm",
+      "name": "Fresh Sweet Basil",
+      "category": "Herbs",
+      "price": 2.75,
+      "unit": "bunch",
+      "stock": 29,
+      "organic": true,
+      "emoji": "🌿",
+      "description": "Aromatic Genovese basil cut fresh for pesto, salads, and pasta.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    },
+    {
+      "id": "prod-10",
+      "farmerId": "farm-3",
+      "farmName": "Meadowbrook Dairy & Bakery",
+      "name": "Cultured Sea Salt Butter",
+      "category": "Dairy & Eggs",
+      "price": 6.75,
+      "unit": "8 oz",
+      "stock": 14,
+      "organic": true,
+      "emoji": "🧈",
+      "description": "Small-batch churned creamery butter with flaky sea salt.",
+      "createdAt": "2026-12-18T17:37:11.782Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-2242",
+      "customerId": "cust-3e9c46c2",
+      "customerName": "kishor",
+      "customerEmail": "kish@gmail.com",
+      "items": [
+        {
+          "productId": "prod-1",
+          "name": "Heirloom Cherokee Tomatoes",
+          "farmerId": "farm-1",
+          "farmName": "Green Valley Farm",
+          "price": 4.5,
+          "unit": "lb",
+          "quantity": 1
+        },
+        {
+          "productId": "prod-2",
+          "name": "Tuscan Lacinato Kale",
+          "farmerId": "farm-1",
+          "farmName": "Green Valley Farm",
+          "price": 3.25,
+          "unit": "bunch",
+          "quantity": 1
+        },
+        {
+          "productId": "prod-7",
+          "name": "Pasture-Raised Brown Eggs",
+          "farmerId": "farm-3",
+          "farmName": "Meadowbrook Dairy & Bakery",
+          "price": 6.25,
+          "unit": "dozen",
+          "quantity": 1
+        },
+        {
+          "productId": "prod-9",
+          "name": "Fresh Sweet Basil",
+          "farmerId": "farm-1",
+          "farmName": "Green Valley Farm",
+          "price": 2.75,
+          "unit": "bunch",
+          "quantity": 1
+        }
+      ],
+      "total": 16.75,
+      "fulfillmentType": "pickup",
+      "fulfillmentDetails": "achith nagar",
+      "status": "Pending",
+      "createdAt": "2026-12-18T17:42:06.536Z"
+    },
+    {
+      "id": "ord-1001",
+      "customerId": "cust-1",
+      "customerName": "Samira Patel",
+      "customerEmail": "customer@localmarket.com",
+      "items": [
+        {
+          "productId": "prod-1",
+          "name": "Heirloom Cherokee Tomatoes",
+          "farmerId": "farm-1",
+          "farmName": "Green Valley Farm",
+          "price": 4.5,
+          "unit": "lb",
+          "quantity": 2
+        },
+        {
+          "productId": "prod-8",
+          "name": "Country Sourdough Boule",
+          "farmerId": "farm-3",
+          "farmName": "Meadowbrook Dairy & Bakery",
+          "price": 7.5,
+          "unit": "loaf",
+          "quantity": 1
+        }
+      ],
+      "total": 16.5,
+      "fulfillmentType": "pickup",
+      "fulfillmentDetails": "Saturday Market Stall #4 (9:00 AM - 1:00 PM)",
+      "status": "Ready for Pickup",
+      "createdAt": "2026-12-17T17:37:11.782Z"
+    }
+  ]
+}

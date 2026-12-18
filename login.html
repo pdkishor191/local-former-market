@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Local Farmer's Market</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <section class="auth-hero">
+      <div>
+        <div class="brand" style="color: #fff; margin-bottom: 2.2rem;">
+          <div class="brand-icon" style="background: rgba(255,255,255,0.18);">🌾</div>
+          <span>Local Farmer's Market</span>
+        </div>
+        <h1>Fresh from nearby fields to your table.</h1>
+        <p>
+          Browse seasonal harvests, artisan sourdough, raw wildflower honey, and pasture-raised dairy directly from local growers.
+        </p>
+
+        <div class="hero-highlights">
+          <div class="hero-highlight">
+            <span style="font-size: 1.5rem;">🥬</span>
+            <div>
+              <strong>Harvested This Morning</strong>
+              <div style="font-size: 0.86rem; opacity: 0.85;">Direct-from-farm inventory updated daily by growers.</div>
+            </div>
+          </div>
+          <div class="hero-highlight">
+            <span style="font-size: 1.5rem;">🧺</span>
+            <div>
+              <strong>Market Pickup or Local Delivery</strong>
+              <div style="font-size: 0.86rem; opacity: 0.85;">Reserve your basket online and skip the morning rush.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 0.85rem; opacity: 0.78;">
+        Open Saturdays &amp; Wednesdays • Central Market Pavilion
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLogin">Sign In</button>
+          <button type="button" class="tab-btn" id="tabRegister">Create Account</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <input class="form-control" type="email" id="loginEmail" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input class="form-control" type="password" id="loginPassword" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+            Sign In to Market
+          </button>
+        </form>
+
+        <form id="registerForm" style="display: none;">
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input class="form-control" type="text" id="regName" required placeholder="Alex Rivera" />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email Address</label>
+            <input class="form-control" type="email" id="regEmail" required placeholder="alex@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Password (min 6 characters)</label>
+            <input class="form-control" type="password" id="regPassword" minlength="6" required placeholder="Create password" />
+          </div>
+          <div class="form-group">
+            <label for="regRole">I am joining as a</label>
+            <select class="form-control" id="regRole">
+              <option value="customer">Customer (Shopper)</option>
+              <option value="farmer">Local Farmer / Vendor</option>
+            </select>
+          </div>
+          <div class="form-group" id="farmNameGroup" style="display: none;">
+            <label for="regFarmName">Farm or Bakery Name</label>
+            <input class="form-control" type="text" id="regFarmName" placeholder="e.g. Oakridge Organics" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+            Create Account
+          </button>
+        </form>
+
+        <div class="demo-box">
+          <p>Quick Demo Sign-In:</p>
+          <div class="demo-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="demoCustomerBtn">
+              🛒 Shopper Demo
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="demoFarmerBtn">
+              🚜 Farmer Demo
+            </button>
+          </div>
+          <div style="margin-top: 0.8rem; text-align: center;">
+            <a href="/index.html" style="font-size: 0.85rem;">Browse market as guest →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const regRole = document.getElementById('regRole');
+    const farmNameGroup = document.getElementById('farmNameGroup');
+
+    function switchTab(mode) {
+      const isLogin = mode === 'login';
+      tabLogin.classList.toggle('active', isLogin);
+      tabRegister.classList.toggle('active', !isLogin);
+      loginForm.style.display = isLogin ? 'block' : 'none';
+      registerForm.style.display = isLogin ? 'none' : 'block';
+    }
+
+    tabLogin.addEventListener('click', () => switchTab('login'));
+    tabRegister.addEventListener('click', () => switchTab('register'));
+
+    regRole.addEventListener('change', () => {
+      const isFarmer = regRole.value === 'farmer';
+      farmNameGroup.style.display = isFarmer ? 'block' : 'none';
+      document.getElementById('regFarmName').required = isFarmer;
+    });
+
+    async function handleLogin(email, password) {
+      try {
+        const data = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        });
+        setAuth(data.token, data.user);
+        showToast(`Welcome back, ${data.user.name}!`);
+        setTimeout(() => {
+          window.location.href = data.user.role === 'farmer' ? '/farmer.html' : '/index.html';
+        }, 400);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLogin(
+        document.getElementById('loginEmail').value,
+        document.getElementById('loginPassword').value
+      );
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = await apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            role: regRole.value,
+            farmName: document.getElementById('regFarmName').value,
+          }),
+        });
+        setAuth(data.token, data.user);
+        showToast('Account created!');
+        setTimeout(() => {
+          window.location.href = data.user.role === 'farmer' ? '/farmer.html' : '/index.html';
+        }, 400);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('demoCustomerBtn').addEventListener('click', () => {
+      handleLogin('customer@localmarket.com', 'market123');
+    });
+
+    document.getElementById('demoFarmerBtn').addEventListener('click', () => {
+      handleLogin('farmer@localmarket.com', 'farm123');
+    });
+  </script>
+</body>
+</html>

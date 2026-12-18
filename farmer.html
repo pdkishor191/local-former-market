@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmer Dashboard — Local Farmer's Market</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/index.html" class="brand">
+        <div class="brand-icon">🌾</div>
+        <span>Local Farmer's Market</span>
+      </a>
+      <div class="nav-actions">
+        <span class="badge badge-role" id="farmBadge">🚜 Farm Portal</span>
+        <a href="/index.html" class="btn btn-outline btn-sm">🛒 View Storefront</a>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom: 1.5rem;">
+      <h1 id="farmTitle" style="font-size: 1.85rem; color: var(--primary);">Farm Dashboard</h1>
+      <p style="color: var(--text-muted);">Manage your harvest inventory, pricing, and incoming customer orders.</p>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active Produce Listings</div>
+        <div class="stat-value" id="statProducts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Low Stock Alerts (&lt; 10)</div>
+        <div class="stat-value" id="statLowStock">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Orders With Your Produce</div>
+        <div class="stat-value" id="statOrders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Farm Revenue</div>
+        <div class="stat-value" id="statRevenue">$0.00</div>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <h2>➕ Add New Produce</h2>
+        <form id="addProductForm">
+          <div class="form-group">
+            <label for="prodName">Produce Name</label>
+            <input class="form-control" type="text" id="prodName" required placeholder="e.g. Sweet Corn" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 90px; gap: 0.75rem;">
+            <div class="form-group">
+              <label for="prodCategory">Category</label>
+              <select class="form-control" id="prodCategory">
+                <option value="Vegetables">Vegetables</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
+                <option value="Bakery">Bakery</option>
+                <option value="Honey & Jams">Honey &amp; Jams</option>
+                <option value="Herbs">Herbs</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="prodEmoji">Icon</label>
+              <select class="form-control" id="prodEmoji">
+                <option value="🥬">🥬</option>
+                <option value="🍅">🍅</option>
+                <option value="🥕">🥕</option>
+                <option value="🌽">🌽</option>
+                <option value="🍎">🍎</option>
+                <option value="🍓">🍓</option>
+                <option value="🥚">🥚</option>
+                <option value="🍞">🍞</option>
+                <option value="🍯">🍯</option>
+                <option value="🌿">🌿</option>
+                <option value="🧀">🧀</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label for="prodPrice">Price ($)</label>
+              <input class="form-control" type="number" id="prodPrice" step="0.01" min="0.1" required placeholder="4.50" />
+            </div>
+            <div class="form-group">
+              <label for="prodUnit">Unit</label>
+              <input class="form-control" type="text" id="prodUnit" required value="lb" placeholder="lb / bunch / jar" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="prodStock">Available Stock</label>
+            <input class="form-control" type="number" id="prodStock" min="0" required value="20" />
+          </div>
+          <div class="form-group">
+            <label for="prodDesc">Description</label>
+            <textarea class="form-control" id="prodDesc" rows="2" placeholder="Harvested fresh this morning..."></textarea>
+          </div>
+          <div class="form-group">
+            <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer;">
+              <input type="checkbox" id="prodOrganic" checked />
+              <span>🌿 Certified Organic</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Publish to Market</button>
+        </form>
+      </section>
+
+      <div style="display: grid; gap: 1.5rem;">
+        <section class="panel">
+          <h2>🌾 Your Produce Inventory</h2>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>📦 Incoming Customer Orders</h2>
+          <div id="farmerOrders"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    const user = getUser();
+    if (!user || !getToken()) {
+      window.location.href = '/login.html';
+    } else if (user.role !== 'farmer') {
+      showToast('Farmer account required for dashboard.', true);
+      setTimeout(() => (window.location.href = '/index.html'), 900);
+    } else {
+      document.getElementById('farmTitle').textContent = `${user.farmName || user.name} — Dashboard`;
+      document.getElementById('farmBadge').textContent = `🚜 ${user.farmName || 'Vendor'}`;
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+    async function loadDashboard() {
+      try {
+        const [prodData, orderData] = await Promise.all([
+          apiFetch(`/api/products?farmerId=${encodeURIComponent(user.id)}`),
+          apiFetch('/api/orders'),
+        ]);
+
+        const products = prodData.products;
+        const orders = orderData.orders;
+
+        // Stats
+        document.getElementById('statProducts').textContent = products.length;
+        document.getElementById('statLowStock').textContent = products.filter((p) => p.stock < 10).length;
+        document.getElementById('statOrders').textContent = orders.length;
+
+        const revenue = orders.reduce((sum, o) => {
+          const myItems = o.items.filter((i) => i.farmerId === user.id);
+          return sum + myItems.reduce((s, i) => s + i.price * i.quantity, 0);
+        }, 0);
+        document.getElementById('statRevenue').textContent = formatMoney(revenue);
+
+        // Inventory table
+        const tbody = document.getElementById('inventoryBody');
+        if (products.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No produce listed yet. Add your first item!</td></tr>';
+        } else {
+          tbody.innerHTML = products
+            .map(
+              (p) => `
+              <tr>
+                <td>
+                  <strong>${p.emoji || '🌾'} ${p.name}</strong>
+                  ${p.organic ? '<span class="badge badge-organic" style="margin-left: 0.35rem;">Organic</span>' : ''}
+                </td>
+                <td>${p.category}</td>
+                <td>${formatMoney(p.price)} / ${p.unit}</td>
+                <td>
+                  <input
+                    type="number"
+                    min="0"
+                    value="${p.stock}"
+                    style="width: 72px; padding: 0.3rem 0.45rem; border: 1px solid var(--border); border-radius: 6px;"
+                    onchange="updateStock('${p.id}', this.value)"
+                  />
+                </td>
+                <td>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+                </td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+
+        // Orders
+        const ordersEl = document.getElementById('farmerOrders');
+        if (orders.length === 0) {
+          ordersEl.innerHTML = '<div class="empty-state">No orders received yet.</div>';
+        } else {
+          ordersEl.innerHTML = orders
+            .map((o) => {
+              const myItems = o.items.filter((i) => i.farmerId === user.id);
+              const myTotal = myItems.reduce((s, i) => s + i.price * i.quantity, 0);
+              const statusClass = o.status.split(' ')[0];
+              return `
+                <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.9rem;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                    <div>
+                      <strong>Order #${o.id}</strong> • ${o.customerName}
+                    </div>
+                    <span class="badge badge-status ${statusClass}">${o.status}</span>
+                  </div>
+                  <div style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                    ${o.fulfillmentType === 'delivery' ? '🚚 Delivery' : '📍 Pickup'}: ${o.fulfillmentDetails}
+                  </div>
+                  <ul style="padding-left: 1.1rem; font-size: 0.9rem; margin-bottom: 0.75rem;">
+                    ${myItems.map((i) => `<li>${i.quantity} × ${i.name} — ${formatMoney(i.price * i.quantity)}</li>`).join('')}
+                  </ul>
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <strong>Your Share: ${formatMoney(myTotal)}</strong>
+                    <div style="display: flex; gap: 0.4rem;">
+                      ${o.status === 'Pending' ? `<button class="btn btn-outline btn-sm" onclick="setOrderStatus('${o.id}', 'Confirmed')">Confirm</button>` : ''}
+                      ${o.status === 'Confirmed' || o.status === 'Pending' ? `<button class="btn btn-primary btn-sm" onclick="setOrderStatus('${o.id}', 'Ready for Pickup')">Mark Ready</button>` : ''}
+                      ${o.status !== 'Completed' ? `<button class="btn btn-accent btn-sm" onclick="setOrderStatus('${o.id}', 'Completed')">Complete</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function updateStock(productId, newStock) {
+      try {
+        await apiFetch(`/api/products/${productId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ stock: Number(newStock) }),
+        });
+        showToast('Stock updated');
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteProduct(productId) {
+      if (!confirm('Remove this produce listing from the market?')) return;
+      try {
+        await apiFetch(`/api/products/${productId}`, { method: 'DELETE' });
+        showToast('Listing removed');
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function setOrderStatus(orderId, status) {
+      try {
+        await apiFetch(`/api/orders/${orderId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        });
+        showToast(`Order #${orderId} marked ${status}`);
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('prodName').value,
+            category: document.getElementById('prodCategory').value,
+            emoji: document.getElementById('prodEmoji').value,
+            price: Number(document.getElementById('prodPrice').value),
+            unit: document.getElementById('prodUnit').value,
+            stock: Number(document.getElementById('prodStock').value),
+            description: document.getElementById('prodDesc').value,
+            organic: document.getElementById('prodOrganic').checked,
+          }),
+        });
+        e.target.reset();
+        document.getElementById('prodUnit').value = 'lb';
+        document.getElementById('prodStock').value = '20';
+        document.getElementById('prodOrganic').checked = true;
+        showToast('Produce published to market!');
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    if (user && user.role === 'farmer') {
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>
